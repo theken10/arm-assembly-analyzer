@@ -17,6 +17,7 @@ LOADS = {
     "ldr", "ldrb", "ldrh", "ldrsw", "ldp", "ldnp", "ldpsw", "ldur",
     "ldurb", "ldurh", "ldxr", "ldaxr", "ldar", "ldarb", "ldarh",
 }
+PAIR_LOADS = {"ldp", "ldnp", "ldpsw"}
 STORES = {
     "str", "strb", "strh", "stp", "stnp", "stur", "sturb", "sturh",
     "stxr", "stlxr", "stlr", "stlrb", "stlrh",
@@ -102,10 +103,13 @@ def _register_roles(ins: Instruction) -> tuple[list[str], list[str]]:
         return [], []
 
     if m.startswith("ld"):
-        # The first operand contains one or more destination registers. Pair loads
-        # naturally contribute both destinations; the address registers are reads.
-        reads = _flatten(groups[1:])
-        writes = groups[0][:]
+        # Pair loads write both destination operands; remaining operands are addressing reads.
+        if m in {"ldp", "ldnp", "ldpsw"}:
+            reads = _flatten(groups[2:])
+            writes = _flatten(groups[:2])
+        else:
+            reads = _flatten(groups[1:])
+            writes = groups[0][:]
         if _has_writeback(ins):
             base = _memory_base_register(ins)
             if base:
