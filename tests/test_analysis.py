@@ -1,4 +1,5 @@
 import unittest
+
 from arm_analyzer.analysis import analyze
 from arm_analyzer.parser import parse_text
 
@@ -17,3 +18,33 @@ class AnalysisTests(unittest.TestCase):
         report = analyze(parse_text("add x0, x1, x2\n"))
         self.assertIn("x0", report["register_usage"]["writes"])
         self.assertIn("x1", report["register_usage"]["reads"])
+
+    def test_pair_load_store_and_writeback_roles(self):
+        source = (
+            "ldp x0, x1, [x2]\n"
+            "stp x0, x1, [x2, #16]!\n"
+            "stxr w3, x4, [x5]\n"
+        )
+        report = analyze(parse_text(source))
+        reads = report["register_usage"]["reads"]
+        writes = report["register_usage"]["writes"]
+
+        self.assertEqual(writes["x0"], 1)
+        self.assertEqual(writes["x1"], 1)
+        self.assertIn("x2", reads)
+        self.assertGreaterEqual(writes["x2"], 1)  # pre-indexed store updates its base
+        self.assertEqual(writes["w3"], 1)          # exclusive-store status result
+        self.assertIn("x4", reads)
+        self.assertIn("x5", reads)
+
+    def test_return_uses_implicit_link_register(self):
+        report = analyze(parse_text("ret\n"))
+        self.assertEqual(report["register_usage"]["reads"]["x30"], 1)
+
+    def test_unknown_direct_branch_target_is_reported(self):
+        source = "b loop\nloop: cbz x0, missing_label\nbr x1\n"
+        report = analyze(parse_text(source))
+        self.assertEqual(
+            report["unresolved_branch_targets"],
+            [{"line": 2, "mnemonic": "cbz", "target": "missing_label"}],
+        )

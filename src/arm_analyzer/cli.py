@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 from typing import Sequence
+
 from .analysis import analyze
 from .hints import generate_hints
 from .parser import parse_file
@@ -13,7 +14,7 @@ from .report import write_instruction_csv, write_json
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="arm-analyzer",
-        description="Statically analyze common ARM/AArch64 assembly source files."
+        description="Statically analyze common ARM/AArch64 assembly source files.",
     )
     parser.add_argument("file", help="path to assembly source file")
     parser.add_argument("--json", dest="json_path", help="write complete analysis report as JSON")
@@ -49,6 +50,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     print("\nMemory and control flow:")
     print(f"  Loads: {summary['load_count']} | Stores: {summary['store_count']}")
     print(f"  Branches: {summary['branch_count']} | Calls: {summary['call_count']}")
+    print(
+        "  Distinct registers read/written: "
+        f"{summary['unique_registers_read']}/{summary['unique_registers_written']}"
+    )
+    print(f"  Direct branch targets not defined in file: {len(report['unresolved_branch_targets'])}")
     print("\nMost-used registers:")
     reads = Counter(report["register_usage"]["reads"])
     writes = Counter(report["register_usage"]["writes"])
