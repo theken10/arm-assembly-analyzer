@@ -12,7 +12,7 @@ from typing import Any
 from .parser import ParsedAssembly
 
 
-CONDITIONAL_BRANCHES = {"cbz", "cbnz", "tbz", "tbnz"}
+CONDITIONAL_BRANCHESES = {"cbz", "cbnz", "tbz", "tbnz"}
 
 
 def analyze_register_dependencies(parsed: ParsedAssembly, max_edges: int = 500) -> dict[str, Any]:
@@ -143,7 +143,7 @@ def build_control_flow(parsed: ParsedAssembly) -> dict[str, Any]:
                 add_edge(block_id, target_index, "branch")
                 if target_symbol and target_index is None:
                     unresolved.append({"line": last.line_number, "target": target_symbol})
-        elif mnemonic in CONDITIONAL_BRANCH or mnemonic.startswith("b."):
+        elif mnemonic in CONDITIONAL_BRANCHES or mnemonic.startswith("b."):
             add_edge(block_id, target_index, "taken")
             if target_symbol and target_index is None:
                 unresolved.append({"line": last.line_number, "target": target_symbol})
