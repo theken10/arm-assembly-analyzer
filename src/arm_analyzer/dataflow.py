@@ -12,7 +12,7 @@ from typing import Any
 from .parser import ParsedAssembly
 
 
-CONDITIONAL_BRANCHESES = {"cbz", "cbnz", "tbz", "tbnz"}
+CONDITIONAL_BRANCHES = {"cbz", "cbnz", "tbz", "tbnz"}
 
 
 def analyze_register_dependencies(parsed: ParsedAssembly, max_edges: int = 500) -> dict[str, Any]:
