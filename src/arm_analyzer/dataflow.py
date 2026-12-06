@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from .analysis import _direct_branch_symbol, _register_roles, category
 from .parser import ParsedAssembly
 
 
@@ -18,6 +17,8 @@ CONDITIONAL_BRANCHES = {"cbz", "cbnz", "tbz", "tbnz"}
 
 def analyze_register_dependencies(parsed: ParsedAssembly, max_edges: int = 500) -> dict[str, Any]:
     """Collect source-order RAW, WAR and WAW register dependencies."""
+    from .analysis import _register_roles
+
     last_writer: dict[str, int] = {}
     readers_since_write: dict[str, list[int]] = defaultdict(list)
     counts = {"RAW": 0, "WAR": 0, "WAW": 0}
@@ -70,6 +71,8 @@ def analyze_register_dependencies(parsed: ParsedAssembly, max_edges: int = 500) 
 
 def build_control_flow(parsed: ParsedAssembly) -> dict[str, Any]:
     """Build a basic-block view with direct local branch edges where resolvable."""
+    from .analysis import _direct_branch_symbol, category
+
     instructions = parsed.instructions
     if not instructions:
         return {"block_count": 0, "blocks": [], "edges": [], "unresolved_targets": []}
