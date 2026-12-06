@@ -12,6 +12,7 @@ import re
 from typing import Any
 
 from .parser import ParsedAssembly, Instruction
+from .dataflow import analyze_register_dependencies, build_control_flow
 
 LOADS = {
     "ldr", "ldrb", "ldrh", "ldrsw", "ldp", "ldnp", "ldpsw", "ldur",
@@ -229,6 +230,8 @@ def analyze(parsed: ParsedAssembly) -> dict[str, Any]:
         "memory_operands": memory_operands,
         "branch_targets": branch_targets,
         "unresolved_branch_targets": unresolved_branch_targets,
+        "register_dependencies": analyze_register_dependencies(parsed),
+        "control_flow": build_control_flow(parsed),
         "labels": [{"line": line, "name": name} for line, name in parsed.labels],
         "instructions": [asdict(ins) for ins in parsed.instructions],
     }
