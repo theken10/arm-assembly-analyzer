@@ -48,3 +48,19 @@ class AnalysisTests(unittest.TestCase):
             report["unresolved_branch_targets"],
             [{"line": 2, "mnemonic": "cbz", "target": "missing_label"}],
         )
+
+
+    def test_register_dependency_edges(self):
+        source = "ldr x0, [x1]\nadd x2, x0, x3\nstr x2, [x1]\n"
+        report = analyze(parse_text(source))
+        dependencies = report["register_dependencies"]
+        self.assertGreaterEqual(dependencies["counts"]["RAW"], 2)
+        self.assertTrue(any(edge["register"] == "x0" and edge["type"] == "RAW"
+                            for edge in dependencies["edges"]))
+
+    def test_basic_block_control_flow(self):
+        source = "loop: add x0, x0, #1\ncbz x0, done\nb loop\ndone: ret\n"
+        cfg = analyze(parse_text(source))["control_flow"]
+        self.assertGreaterEqual(cfg["block_count"], 3)
+        self.assertTrue(any(edge["kind"] == "taken" for edge in cfg["edges"]))
+        self.assertTrue(any(edge["kind"] == "branch" for edge in cfg["edges"]))
