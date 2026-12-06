@@ -55,6 +55,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"{summary['unique_registers_read']}/{summary['unique_registers_written']}"
     )
     print(f"  Direct branch targets not defined in file: {len(report['unresolved_branch_targets'])}")
+    deps = report["register_dependencies"]["counts"]
+    print(f"  Register dependencies (RAW/WAR/WAW): {deps['RAW']}/{deps['WAR']}/{deps['WAW']}")
+    print(f"  Basic blocks / CFG edges: {report['control_flow']['block_count']} / {report['control_flow']['edge_count']}")
     print("\nMost-used registers:")
     reads = Counter(report["register_usage"]["reads"])
     writes = Counter(report["register_usage"]["writes"])
