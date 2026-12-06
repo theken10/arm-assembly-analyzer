@@ -14,6 +14,8 @@ exports machine-readable JSON or CSV reports.
 - Estimate register reads and writes, including pair loads/stores, pre/post-index writeback, and exclusive-store status outputs.
 - Summarize load/store instructions and memory operands.
 - Report direct branch targets that are not defined in the current source file.
+- Build an intraprocedural basic-block/control-flow approximation with local branch edges.
+- Estimate source-order register RAW, WAR and WAW dependencies for hazard-oriented review.
 - Generate heuristic code-review hints.
 - Export full JSON reports and instruction-level CSV files.
 - Run from a command-line interface with unit tests and continuous integration.
@@ -50,7 +52,7 @@ Run tests and compile checks:
 ## Example output
 
 The command prints the input path, detected AArch64 profile, instruction and label counts, category frequencies,
-memory/control-flow totals, register summaries, and review hints. Exact values depend on the input assembly.
+memory/control-flow totals, register summaries, dependency counts, basic-block totals, and review hints. Exact values depend on the input assembly.
 
 ## Supported syntax
 
@@ -70,13 +72,15 @@ grammar, relocation rules, all assembler aliases, ABI semantics, or precise inst
     src/arm_analyzer/
       parser.py       assembly line parsing and comment handling
       analysis.py     instruction classification and metric extraction
+      dataflow.py     register dependency and control-flow analysis
       hints.py        heuristic review hints
       report.py       JSON and CSV serialization
       cli.py          command-line interface
 
 ## Interpretation and limitations
 
-- Register read/write roles are inferred from common operand conventions; they are not a formal semantics database.
+- Register read/write roles and RAW/WAR/WAW dependencies are inferred from common operand conventions and source order; they are not a formal semantics database or path-sensitive hazard model.
+- The basic-block graph is a source-level approximation. Calls are assumed to return, and indirect/external branch targets are not resolved.
 - A branch target absent from this one source file may be external or supplied by another assembly file.
 - Instruction categories are broad reporting groups, not a microarchitecture performance model.
 - The tool does not measure runtime, CPI, latency, cache behavior, or actual CPU performance.
