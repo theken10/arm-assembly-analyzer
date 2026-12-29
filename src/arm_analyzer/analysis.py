@@ -171,6 +171,14 @@ def analyze(parsed: ParsedAssembly) -> dict[str, Any]:
     branch_targets: list[dict[str, Any]] = []
     unresolved_branch_targets: list[dict[str, Any]] = []
     label_names = {name for _, name in parsed.labels}
+    label_lines: dict[str, list[int]] = {}
+    for line, name in parsed.labels:
+        label_lines.setdefault(name, []).append(line)
+    duplicate_labels = [
+        {"name": name, "lines": lines}
+        for name, lines in label_lines.items()
+        if len(lines) > 1
+    ]
 
     for ins in parsed.instructions:
         reads, writes = _register_roles(ins)
@@ -212,6 +220,7 @@ def analyze(parsed: ParsedAssembly) -> dict[str, Any]:
         "summary": {
             "instruction_count": total,
             "label_count": len(parsed.labels),
+            "duplicate_label_count": len(duplicate_labels),
             "directive_count": len(parsed.directives),
             "unique_mnemonics": len(mnemonics),
             "branch_count": branch_count,
@@ -230,6 +239,7 @@ def analyze(parsed: ParsedAssembly) -> dict[str, Any]:
         "memory_operands": memory_operands,
         "branch_targets": branch_targets,
         "unresolved_branch_targets": unresolved_branch_targets,
+        "duplicate_labels": duplicate_labels,
         "register_dependencies": analyze_register_dependencies(parsed),
         "control_flow": build_control_flow(parsed),
         "labels": [{"line": line, "name": name} for line, name in parsed.labels],
