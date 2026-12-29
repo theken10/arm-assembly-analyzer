@@ -58,6 +58,12 @@ class AnalysisTests(unittest.TestCase):
         self.assertTrue(any(edge["register"] == "x0" and edge["type"] == "RAW"
                             for edge in dependencies["edges"]))
 
+    def test_duplicate_labels_are_reported_with_all_lines(self):
+        source = "entry: mov x0, #1\\nloop: add x0, x0, #1\\nloop: sub x0, x0, #1\\n"
+        report = analyze(parse_text(source))
+        self.assertEqual(report["summary"]["duplicate_label_count"], 1)
+        self.assertEqual(report["duplicate_labels"], [{"name": "loop", "lines": [2, 3]}])
+
     def test_basic_block_control_flow(self):
         source = "loop: add x0, x0, #1\ncbz x0, done\nb loop\ndone: ret\n"
         cfg = analyze(parse_text(source))["control_flow"]
