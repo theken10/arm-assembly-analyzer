@@ -59,7 +59,7 @@ class AnalysisTests(unittest.TestCase):
                             for edge in dependencies["edges"]))
 
     def test_duplicate_labels_are_reported_with_all_lines(self):
-        source = "entry: mov x0, #1\\nloop: add x0, x0, #1\\nloop: sub x0, x0, #1\\n"
+        source = "entry: mov x0, #1\nloop: add x0, x0, #1\nloop: sub x0, x0, #1\n"
         report = analyze(parse_text(source))
         self.assertEqual(report["summary"]["duplicate_label_count"], 1)
         self.assertEqual(report["duplicate_labels"], [{"name": "loop", "lines": [2, 3]}])
