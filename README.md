@@ -14,6 +14,7 @@ exports machine-readable JSON or CSV reports.
 - Estimate register reads and writes, including pair loads/stores, pre/post-index writeback, and exclusive-store status outputs.
 - Summarize load/store instructions and memory operands.
 - Report direct branch targets that are not defined in the current source file.
+- Detect duplicate label definitions and report every conflicting source line.
 - Build an intraprocedural basic-block/control-flow approximation with local branch edges.
 - Estimate source-order register RAW, WAR and WAW dependencies for hazard-oriented review.
 - Generate heuristic code-review hints.
